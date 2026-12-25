@@ -1,0 +1,67 @@
+name: NFCCardReader
+options:
+  bundleIdPrefix: com.asdfghjkl
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+
+targets:
+  NFCCardReader:
+    type: application
+    platform: iOS
+    sources:
+      - path: NFCCardReader
+    dependencies:
+      - target: NFCCardReaderWidget
+        embed: true
+    info:
+      path: NFCCardReader/Info.plist
+      properties:
+        CFBundleDisplayName: NFC读卡器
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        NFCReaderUsageDescription: "读取门禁卡 / NFC 标签的类型与卡号（UID），用来判断这张卡能不能克隆到贴纸。"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.asdfghjkl.nfcreader
+            CFBundleURLSchemes:
+              - nfcreader
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asdfghjkl.nfcreader
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: NFCCardReader/NFCCardReader.entitlements
+
+  NFCCardReaderWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NFCCardReaderWidget
+    info:
+      path: NFCCardReaderWidget/Info.plist
+      properties:
+        CFBundleDisplayName: NFC读卡器小组件
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asdfghjkl.nfcreader.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""

@@ -1,0 +1,76 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: .
+        run: xcodegen generate
+
+      - name: Build (no signing)
+        run: |
+          xcodebuild \
+            -project NFCCardReader.xcodeproj \
+            -scheme NFCCardReader \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Embed NFC entitlements (ad-hoc sign)
+        run: |
+          APP=build/Build/Products/Release-iphoneos/NFCCardReader.app
+          ls -la "$APP"
+          if [ -d "$APP/PlugIns" ]; then ls -la "$APP/PlugIns"; fi
+          # 先 ad-hoc 签小组件，再带 NFC entitlements 签主 App，让签名里带上 NFC 读卡权限
+          if [ -d "$APP/PlugIns/NFCCardReaderWidget.appex" ]; then
+            codesign --force --sign - "$APP/PlugIns/NFCCardReaderWidget.appex" || true
+          fi
+          codesign --force --sign - --entitlements NFCCardReader/NFCCardReader.entitlements "$APP" || true
+          codesign -d --entitlements :- "$APP" || true
+
+      - name: Package Payload → IPA
+        run: |
+          mkdir -p out/Payload
+          rm -rf out/Payload/NFCCardReader.app
+          cp -R build/Build/Products/Release-iphoneos/NFCCardReader.app out/Payload/
+          cd out
+          rm -f ../NFCCardReader-unsigned.ipa
+          zip -q -r ../NFCCardReader-unsigned.ipa Payload
+          ls -la ../NFCCardReader-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFCCardReader-unsigned-ipa
+          path: NFCCardReader-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Create GitHub Release and upload IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NFC读卡器 build-${{ github.run_number }}
+          generate_release_notes: true
+          files: NFCCardReader-unsigned.ipa
