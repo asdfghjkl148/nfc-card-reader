@@ -23,8 +23,8 @@ targets:
       path: NFCCardReader/Info.plist
       properties:
         CFBundleDisplayName: NFC读卡器
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.2.0"
+        CFBundleVersion: "3"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -54,8 +54,8 @@ targets:
       path: NFCCardReaderWidget/Info.plist
       properties:
         CFBundleDisplayName: NFC读卡器小组件
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.2.0"
+        CFBundleVersion: "3"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
