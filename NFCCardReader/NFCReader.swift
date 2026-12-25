@@ -151,10 +151,6 @@ final class NFCReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate {
                         details: ["SystemCode: \(t.currentSystemCode.hexSpaced)"],
                         verdict: "FeliCa（交通卡类），门禁里少见，基本无法克隆。", cloneable: false)
 
-        case .iso18092:
-            self.finish(session: session, tech: "ISO 18092 (NFC-DEP)", uid: Data(), details: [],
-                        verdict: "NFC-DEP 设备模式，不是普通门禁卡。", cloneable: false)
-
         @unknown default:
             session.invalidate(errorMessage: "不支持的标签类型")
             DispatchQueue.main.async {
